@@ -105,4 +105,4 @@ Expected output:
 ---
 
 ## License
-MIT License.
+BSD-3-Clause. See [`LICENSE`](LICENSE).
