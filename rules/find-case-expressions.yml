@@ -3,4 +3,6 @@ message: Found Idris 2 case expression
 severity: info
 language: idris2
 rule:
-  kind: case_expression
+  any:
+    - kind: exp_case
+    - kind: exp_lambda_case

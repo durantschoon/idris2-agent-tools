@@ -3,4 +3,6 @@ message: Found Idris 2 data constructor declaration
 severity: info
 language: idris2
 rule:
-  kind: constructor_declaration
+  kind: signature
+  inside:
+    kind: data_body

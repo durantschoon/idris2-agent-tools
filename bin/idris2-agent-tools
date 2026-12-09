@@ -31,7 +31,7 @@ Commands:
 
 Examples:
   idris2-agent-tools scan src/
-  idris2-agent-tools run -k data_declaration src/
+  idris2-agent-tools run -k data src/
   idris2-agent-tools run -k hole src/
   idris2-agent-tools tags src/ tags
   idris2-agent-tools install-directives /path/to/my-idris2-repo
@@ -52,7 +52,35 @@ case "${COMMAND}" in
         ast-grep scan ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" "${TARGET}"
         ;;
     run)
-        ast-grep run ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" "$@"
+        # `run -k KIND [PATHS...] [ast-grep scan flags]` searches by AST node kind through an
+        # inline rule (ast-grep's own `run` has no -k/--kind option). `-k hole` delegates to
+        # rules/find-holes.yml because kayhide/tree-sitter-idris lexes `?` as `operator`.
+        KIND=""
+        REST=()
+        while [[ $# -gt 0 ]]; do
+            case "$1" in
+                -k|--kind)
+                    if [[ $# -lt 2 ]]; then
+                        echo "Error: $1 requires a node kind argument." >&2
+                        exit 1
+                    fi
+                    KIND="$2"
+                    shift 2
+                    ;;
+                *)
+                    REST+=("$1")
+                    shift
+                    ;;
+            esac
+        done
+        if [[ "${KIND}" == "hole" ]]; then
+            ast-grep scan ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" --filter '^find-holes$' ${REST[@]+"${REST[@]}"}
+        elif [[ -n "${KIND}" ]]; then
+            RULE=$(printf 'id: kind-%s\nlanguage: idris2\nseverity: info\nmessage: %s\nrule:\n  kind: %s' "${KIND}" "${KIND}" "${KIND}")
+            ast-grep scan ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" --inline-rules "${RULE}" ${REST[@]+"${REST[@]}"}
+        else
+            ast-grep run ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" ${REST[@]+"${REST[@]}"}
+        fi
         ;;
     tags)
         TARGET="${1:-.}"

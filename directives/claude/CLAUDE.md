@@ -26,13 +26,13 @@ idris2 --check src/MyModule.idr
 Requires `idris2-agent-tools` on `PATH` (or invoke by full path):
 ```bash
 # Find all data type definitions
-idris2-agent-tools run -k data_declaration src/
+idris2-agent-tools run -k data src/
 
 # Find all proof / implementation holes (?hole)
 idris2-agent-tools run -k hole src/
 
 # Find all with-clause declarations
-idris2-agent-tools run -k with_declaration src/
+idris2-agent-tools run -k with src/
 
 # Scan project for AST issues
 idris2-agent-tools scan src/

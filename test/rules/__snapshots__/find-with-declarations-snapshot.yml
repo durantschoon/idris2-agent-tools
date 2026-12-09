@@ -5,10 +5,10 @@ snapshots:
       filter p (x :: xs) | True = x :: filter p xs
       filter p (x :: xs) | False = filter p xs
   : labels:
-    - source: |
-        filter p (x :: xs) with (p x)
+    - source: |-
+        with (p x)
           filter p (x :: xs) | True = x :: filter p xs
           filter p (x :: xs) | False = filter p xs
       style: primary
-      start: 0
-      end: 120
+      start: 19
+      end: 119

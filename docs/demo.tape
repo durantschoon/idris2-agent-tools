@@ -26,7 +26,7 @@ Sleep 5s
 Type "clear" Enter
 Type "# 2. Structural search by AST node kind: every data declaration" Enter
 Sleep 1s
-Type "./bin/idris2-agent-tools run -k data_declaration docs/demo" Enter
+Type "./bin/idris2-agent-tools run -k data docs/demo" Enter
 Sleep 5s
 
 Type "clear" Enter

@@ -3,4 +3,7 @@ message: Found Idris 2 type signature
 severity: info
 language: idris2
 rule:
-  kind: type_signature
+  kind: signature
+  not:
+    inside:
+      kind: data_body

@@ -4,6 +4,8 @@ testConfigs:
   - testDir: test/rules
 customLanguages:
   idris2:
-    libraryPath: vendor/tree-sitter-idris2/tree-sitter-idris2.dylib
-    extensions: [idr, lidr]
+    libraryPath: vendor/tree-sitter-idris/tree-sitter-idris.dylib
+    # kayhide/tree-sitter-idris only supports .idr (bird-track .lidr is not supported)
+    extensions: [idr]
     expandoChar: $
+    languageSymbol: tree_sitter_idris

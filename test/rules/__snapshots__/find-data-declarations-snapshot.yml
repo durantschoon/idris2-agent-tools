@@ -8,16 +8,17 @@ snapshots:
     - source: |-
         data Nat : Type where
           Z : Nat
+          S : Nat -> Nat
       style: primary
       start: 0
-      end: 31
+      end: 48
   ? |
     data Vect : (len : Nat) -> (elem : Type) -> Type where
       Nil : Vect Z elem
   : labels:
     - source: |-
         data Vect : (len : Nat) -> (elem : Type) -> Type where
-          Nil : Vect
+          Nil : Vect Z elem
       style: primary
       start: 0
-      end: 67
+      end: 74

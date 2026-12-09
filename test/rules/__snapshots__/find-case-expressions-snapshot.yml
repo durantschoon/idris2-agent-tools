@@ -5,10 +5,10 @@ snapshots:
       Z => "zero"
       (S _) => "positive"
   : labels:
-    - source: |2-
-         case x of
+    - source: |-
+        case x of
           Z => "zero"
           (S _) => "positive"
       style: primary
-      start: 12
+      start: 13
       end: 58

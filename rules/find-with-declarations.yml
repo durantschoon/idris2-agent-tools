@@ -3,4 +3,6 @@ message: Found Idris 2 with-declaration clause
 severity: info
 language: idris2
 rule:
-  kind: with_declaration
+  any:
+    - kind: with
+    - kind: exp_with

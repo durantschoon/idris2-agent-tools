@@ -3,4 +3,13 @@ message: Found Idris 2 proof/implementation hole (?name)
 severity: info
 language: idris2
 rule:
-  kind: hole
+  any:
+    - kind: hole
+    - all:
+        - kind: operator
+        - regex: '^\?$'
+        - precedes:
+            any:
+              - kind: exp_name
+              - kind: wildcard
+            stopBy: neighbor

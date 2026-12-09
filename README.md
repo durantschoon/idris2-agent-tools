@@ -16,7 +16,7 @@ Provides:
 
 ### Setup & Compilation
 ```bash
-# 1. Clone with the tree-sitter-idris2 submodule
+# 1. Clone with the tree-sitter-idris submodule
 git clone --recursive https://github.com/durantschoon/idris2-agent-tools.git
 cd idris2-agent-tools
 # (If already cloned without --recursive: git submodule update --init --recursive)
@@ -34,21 +34,28 @@ make dylib
 make test-ast
 ```
 
-> **Note (`ast-grep` >= 0.50):** `ast-grep` requires explicit opt-in to load native custom-language libraries. Both `Makefile` and `bin/idris2-agent-tools` pass `--custom-languages allow` automatically; if invoking `ast-grep` directly, pass `--custom-languages allow` (or `--custom-languages trust` once per checkout).
+> **Version & security notes:**
+> - **Tree-sitter ABI 15:** `kayhide/tree-sitter-idris` (v0.1.0) compiles to Tree-sitter ABI 15, requiring an `ast-grep` build linked against Tree-sitter 0.25+ (verified with `ast-grep` 0.42.1 and 0.50+).
+> - **`ast-grep` >= 0.50:** `ast-grep` requires explicit opt-in to load native custom-language libraries. Both `Makefile` and `bin/idris2-agent-tools` auto-detect and pass `--custom-languages allow`; if invoking `ast-grep` directly, pass `--custom-languages allow` (or `--custom-languages trust` once per checkout).
 
 ### Pre-Configured Rule Catalogue (`rules/`)
 
-| Rule ID | Description | Match Kind |
+| Rule ID | Description | Match Kind / Rule |
 | :--- | :--- | :--- |
-| `find-data-declarations` | Data type declarations (`data Name ... where`) | `data_declaration` |
-| `find-constructors` | Data constructor declarations | `constructor_declaration` |
-| `find-type-signatures` | Top-level type signatures (`name : Type`) | `type_signature` |
-| `find-function-definitions` | Function pattern matching equations | `function_definition` |
-| `find-module-declarations` | Module declarations (`module Name`) | `module_declaration` |
-| `find-import-declarations` | Import declarations (`import Name`) | `import_declaration` |
-| `find-with-declarations` | Dependent pattern matching with-rules | `with_declaration` |
-| `find-case-expressions` | Case expressions | `case_expression` |
-| `find-holes` | Implementation and proof holes (`?hole`) | `hole` |
+| `find-data-declarations` | Data type declarations (`data Name ... where` / `data Name = ...`) | `data` |
+| `find-constructors` | GADT-style data constructor declarations | `signature` inside `data_body` |
+| `find-type-signatures` | Top-level and interface type signatures (`name : Type`) | `signature` outside `data_body` |
+| `find-function-definitions` | Function pattern matching equations | `function` |
+| `find-module-declarations` | Module declarations (`module Name`) | `module` |
+| `find-import-declarations` | Import declarations (`import Name`) | `import` |
+| `find-with-declarations` | Dependent pattern matching with-rules | `with` / `exp_with` |
+| `find-case-expressions` | `case ... of` and `\case` expressions | `exp_case` / `exp_lambda_case` |
+| `find-holes` | Implementation and proof holes (`?hole`) | `hole` (plus `?` + `exp_name`/`wildcard` workaround) |
+
+> **Known grammar limitations (`kayhide/tree-sitter-idris` `5104c80` / v0.1.0):**
+> - **Literate `.lidr` files:** Bird-track `.lidr` files are not supported by `kayhide/tree-sitter-idris`, so `sgconfig.yml` only maps `.idr` (`ctags.d/idris2.ctags` still indexes both `.idr` and `.lidr`).
+> - **Proof holes (`?name`):** The external scanner currently lexes `?` as `operator` before the `hole` token rule, so `find-holes` matches `operator` (`^\?$`) immediately preceding `exp_name`/`wildcard` (and `bin/idris2-agent-tools run -k hole` delegates to `find-holes`). Standalone infix `?` operators, if defined, could also match.
+> - **ADT vs GADT constructors:** `find-constructors` matches GADT-style `signature` constructors inside `data_body`, not Haskell-style `data Color = Red | Green | Blue` constructors.
 
 ### CLI Usage
 ```bash
@@ -59,7 +66,7 @@ make test-ast
 ./bin/idris2-agent-tools run -k hole src/
 
 # Find all data declarations:
-./bin/idris2-agent-tools run -k data_declaration src/
+./bin/idris2-agent-tools run -k data src/
 ```
 
 ---
@@ -118,7 +125,7 @@ Expected output:
 ---
 
 ## Credits
-- Tree-sitter grammar via [`tree-sitter-idris2`](https://github.com/durantschoon/tree-sitter-idris2) (ISC License, originally by Gregory Werbin).
+- Tree-sitter grammar via [`kayhide/tree-sitter-idris`](https://github.com/kayhide/tree-sitter-idris) (pinned at `5104c80` / v0.1.0; MIT License, Copyright (c) 2014 Max Brunsfeld, 2023 Maskhjarna / postsolar, 2024 Hideaki Kawai / kayhide).
 
 ## License
 BSD-3-Clause. See [`LICENSE`](LICENSE).

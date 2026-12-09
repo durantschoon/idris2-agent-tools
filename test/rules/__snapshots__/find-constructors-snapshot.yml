@@ -5,7 +5,13 @@ snapshots:
       True : Bool
       False : Bool
   : labels:
-    - source: '  True : Bool'
+    - source: 'True : Bool'
       style: primary
-      start: 23
+      start: 25
       end: 36
+    - source: |-
+        True : Bool
+          False : Bool
+      style: secondary
+      start: 25
+      end: 51

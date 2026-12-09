@@ -2,13 +2,21 @@ id: find-holes
 snapshots:
   f x = ?rhs_hole:
     labels:
-    - source: ' ?rhs_hole'
+    - source: '?'
       style: primary
-      start: 5
+      start: 6
+      end: 7
+    - source: rhs_hole
+      style: secondary
+      start: 7
       end: 15
   'lemma : a = b; lemma = ?proof_hole':
     labels:
-    - source: ' ?proof_hole'
+    - source: '?'
       style: primary
-      start: 22
+      start: 23
+      end: 24
+    - source: proof_hole
+      style: secondary
+      start: 24
       end: 34
