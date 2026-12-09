@@ -6,6 +6,12 @@ ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SG_CONFIG="${ROOT_DIR}/sgconfig.yml"
 CTAGS_OPT="${ROOT_DIR}/ctags.d/idris2.ctags"
 
+# ast-grep 0.50+ requires --custom-languages allow; older versions reject it.
+SG_POLICY=()
+if ast-grep --help 2>/dev/null | grep -q -- --custom-languages; then
+    SG_POLICY=(--custom-languages allow)
+fi
+
 usage() {
     cat << EOF
 idris2-agent-tools: High-performance Developer & LLM Agent Tooling for Idris 2
@@ -43,10 +49,10 @@ shift
 case "${COMMAND}" in
     scan)
         TARGET="${1:-.}"
-        ast-grep scan -c "${SG_CONFIG}" --custom-languages allow "${TARGET}"
+        ast-grep scan ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" "${TARGET}"
         ;;
     run)
-        ast-grep run -c "${SG_CONFIG}" --custom-languages allow "$@"
+        ast-grep run ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}" "$@"
         ;;
     tags)
         TARGET="${1:-.}"
@@ -95,7 +101,7 @@ case "${COMMAND}" in
         ;;
     test)
         echo "==> Running ast-grep rule tests for Idris 2..."
-        ast-grep test -c "${SG_CONFIG}" --custom-languages allow
+        ast-grep test ${SG_POLICY[@]+"${SG_POLICY[@]}"} -c "${SG_CONFIG}"
         echo "==> Running Universal Ctags tests for Idris 2..."
         "${ROOT_DIR}/test/test_ctags.sh"
         echo "All tests passed successfully!"
