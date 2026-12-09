@@ -7,11 +7,9 @@
 
 --kinddef-Idris2=m,module,modules
 --kinddef-Idris2=d,data,data types
---kinddef-Idris2=c,constructor,constructors
 --kinddef-Idris2=i,interface,interfaces
 --kinddef-Idris2=r,record,records
 --kinddef-Idris2=t,type,type signatures
---kinddef-Idris2=f,function,function definitions
 
 # Match: module Module.Name
 --regex-Idris2=/^[ \t]*module[ \t]+([a-zA-Z0-9_.]+)/\1/m,module/

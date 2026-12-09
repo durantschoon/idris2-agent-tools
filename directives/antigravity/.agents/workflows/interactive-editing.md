@@ -15,7 +15,7 @@ description: Workflow for type-driven hole development and proof solving in Idri
    ```
 
 3. **Audit Holes Programmatically**:
-   Run `ast-grep` to list all remaining holes in the project:
+   Run `idris2-agent-tools` to list all remaining holes in the project:
    ```bash
-   ast-grep run -c sgconfig.yml -k hole src/
+   idris2-agent-tools run -k hole src/
    ```

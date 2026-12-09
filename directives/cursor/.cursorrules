@@ -15,5 +15,5 @@ You are an expert functional programmer and formal verification specialist worki
    - Always specify visibility: `public export` (signature + body), `export` (abstract type signature), or `private`.
 
 4. **AST Search & Indexing**:
-   - Use `ast-grep -c sgconfig.yml` for structural queries (`data_declaration`, `type_signature`, `hole`).
+   - Use `idris2-agent-tools run -k <kind> src/` for structural queries (`data_declaration`, `type_signature`, `hole`).
    - Use `ctags --options=ctags.d/idris2.ctags` for jump-to-definition.

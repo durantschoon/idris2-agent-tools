@@ -4,7 +4,7 @@ High-performance Developer & LLM Agent Tooling for Idris 2.
 
 Provides:
 - **`ast-grep` Tree-Sitter Support for Idris 2**: Native AST pattern matching, structural search, and linting rules for Idris 2 codebases.
-- **Universal Ctags Optlib Rules**: Jump-to-definition tags for Idris 2 modules, data types, constructors, interfaces, records, and type signatures.
+- **Universal Ctags Optlib Rules**: Jump-to-definition tags for Idris 2 modules, data types, interfaces, records, and type signatures.
 - **Agent Directives & Rules**: Battle-tested drop-ins for `CLAUDE.md`, `AGENTS.md`, Cursor (`.cursorrules`), and Antigravity (`.agents/rules/`, workflows) enforcing totality (`%default total`), hole auditing, and Chez Scheme stack hygiene.
 - **CLI Utility**: `bin/idris2-agent-tools` for zero-friction command-line scanning, running, and tagging.
 
@@ -16,15 +16,25 @@ Provides:
 
 ### Setup & Compilation
 ```bash
-# 1. Install ast-grep
-brew install ast-grep
+# 1. Clone with the tree-sitter-idris2 submodule
+git clone --recursive https://github.com/durantschoon/idris2-agent-tools.git
+cd idris2-agent-tools
+# (If already cloned without --recursive: git submodule update --init --recursive)
 
-# 2. Build the Tree-sitter dylib
+# 2. Install prerequisites (C compiler, ast-grep, and Universal Ctags)
+# macOS:
+brew install ast-grep universal-ctags
+# Debian/Ubuntu:
+# sudo apt-get install -y build-essential universal-ctags && npm install -g @ast-grep/cli
+
+# 3. Build the Tree-sitter dynamic library
 make dylib
 
-# 3. Run rule tests
+# 4. Run rule tests
 make test-ast
 ```
+
+> **Note (`ast-grep` >= 0.50):** `ast-grep` requires explicit opt-in to load native custom-language libraries. Both `Makefile` and `bin/idris2-agent-tools` pass `--custom-languages allow` automatically; if invoking `ast-grep` directly, pass `--custom-languages allow` (or `--custom-languages trust` once per checkout).
 
 ### Pre-Configured Rule Catalogue (`rules/`)
 
@@ -56,7 +66,7 @@ make test-ast
 
 ## 2. Universal Ctags Optlib (`ctags.d/idris2.ctags`)
 
-Universal Ctags does not include built-in support for Idris 2. This optlib provides a complete language definition for `.idr` and `.lidr` files.
+Universal Ctags does not include built-in support for Idris 2. This optlib provides a language definition for `.idr` and `.lidr` files (requires **Universal Ctags**, not GNU or Exuberant ctags).
 
 ### Supported Language Kinds
 - `m`: Modules (`module Module.Name`)
@@ -86,8 +96,11 @@ Drop-in directives for autonomous coding assistants:
 
 ### Installing Directives to a Target Repository
 ```bash
+# Existing files are skipped by default; pass --force to overwrite:
 ./bin/idris2-agent-tools install-directives /path/to/my-idris2-repo
 ```
+
+Add `bin/` to your `PATH` (or symlink `bin/idris2-agent-tools` into `~/.local/bin`) so the `idris2-agent-tools` commands referenced in the installed directives work from any repository.
 
 ---
 
@@ -103,6 +116,9 @@ Expected output:
 - Universal Ctags: all tag assertions passed.
 
 ---
+
+## Credits
+- Tree-sitter grammar via [`tree-sitter-idris2`](https://github.com/durantschoon/tree-sitter-idris2) (ISC License, originally by Gregory Werbin).
 
 ## License
 BSD-3-Clause. See [`LICENSE`](LICENSE).

@@ -19,7 +19,7 @@ dylib:
 test: test-ast test-ctags
 
 test-ast: dylib
-	ast-grep test -c sgconfig.yml
+	ast-grep test -c sgconfig.yml --custom-languages allow
 
 test-ctags:
 	./test/test_ctags.sh

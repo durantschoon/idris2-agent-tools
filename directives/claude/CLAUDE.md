@@ -22,19 +22,20 @@ idris2 --build tests.ipkg && ./build/exec/tests
 idris2 --check src/MyModule.idr
 ```
 
-### AST Structural Search (via ast-grep / sg)
+### AST Structural Search (via `idris2-agent-tools` / `ast-grep`)
+Requires `idris2-agent-tools` on `PATH` (or invoke by full path):
 ```bash
 # Find all data type definitions
-ast-grep run -c sgconfig.yml -k data_declaration
+idris2-agent-tools run -k data_declaration src/
 
 # Find all proof / implementation holes (?hole)
-ast-grep run -c sgconfig.yml -k hole
+idris2-agent-tools run -k hole src/
 
 # Find all with-clause declarations
-ast-grep run -c sgconfig.yml -k with_declaration
+idris2-agent-tools run -k with_declaration src/
 
 # Scan project for AST issues
-ast-grep scan -c sgconfig.yml
+idris2-agent-tools scan src/
 ```
 
 ### Symbol Indexing (Universal Ctags)
@@ -58,7 +59,7 @@ ctags --options=ctags.d/idris2.ctags -f tags -R src
   myLemma Z = Refl
   myLemma (S k) = ?step_hole
   ```
-- Use `ast-grep run -k hole` to audit remaining holes before merging code.
+- Use `idris2-agent-tools run -k hole src/` to audit remaining holes before merging code.
 
 ### 3. Chez Scheme Runtime Limits
 - Avoid unbounded deep non-tail recursion which exhausts the Chez Scheme call stack. Prefer tail-recursive loops with accumulators or iterate with `Vect` / `List` folds.

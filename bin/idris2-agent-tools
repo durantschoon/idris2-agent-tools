@@ -17,7 +17,8 @@ Commands:
   scan [PATH]              Run ast-grep scan using Idris 2 rules (default: .)
   run [ARGS...]            Run ast-grep with Idris 2 custom language config
   tags [PATH] [OUT]        Generate Universal Ctags using Idris 2 optlib (default: . tags)
-  install-directives DIR   Install AGENTS.md, CLAUDE.md, and rules into target directory
+  install-directives [--force] DIR
+                           Install AGENTS.md, CLAUDE.md, and rules into target directory
   install-ctags            Install idris2.ctags into ~/.ctags.d/
   test                     Run all ast-grep and ctags tests
   help                     Show this help message
@@ -42,10 +43,10 @@ shift
 case "${COMMAND}" in
     scan)
         TARGET="${1:-.}"
-        ast-grep scan -c "${SG_CONFIG}" "${TARGET}"
+        ast-grep scan -c "${SG_CONFIG}" --custom-languages allow "${TARGET}"
         ;;
     run)
-        ast-grep run -c "${SG_CONFIG}" "$@"
+        ast-grep run -c "${SG_CONFIG}" --custom-languages allow "$@"
         ;;
     tags)
         TARGET="${1:-.}"
@@ -54,21 +55,38 @@ case "${COMMAND}" in
         echo "Generated Idris 2 ctags at ${OUT} for ${TARGET}"
         ;;
     install-directives)
+        FORCE=0
+        if [[ "${1:-}" == "--force" || "${1:-}" == "-f" ]]; then
+            FORCE=1
+            shift
+        fi
         if [[ $# -eq 0 ]]; then
             echo "Error: Target directory required."
-            echo "Usage: idris2-agent-tools install-directives <target-dir>"
+            echo "Usage: idris2-agent-tools install-directives [--force] <target-dir>"
             exit 1
         fi
         TARGET_DIR="$1"
         mkdir -p "${TARGET_DIR}/.agents/rules" "${TARGET_DIR}/.agents/workflows" "${TARGET_DIR}/ctags.d"
-        cp "${ROOT_DIR}/directives/claude/CLAUDE.md" "${TARGET_DIR}/CLAUDE.md"
-        cp "${ROOT_DIR}/directives/codex/AGENTS.md" "${TARGET_DIR}/AGENTS.md"
-        cp "${ROOT_DIR}/directives/cursor/.cursorrules" "${TARGET_DIR}/.cursorrules"
-        cp "${ROOT_DIR}/directives/antigravity/.agents/rules/idris2.md" "${TARGET_DIR}/.agents/rules/idris2.md"
-        cp "${ROOT_DIR}/directives/antigravity/.agents/workflows/totality.md" "${TARGET_DIR}/.agents/workflows/totality.md"
-        cp "${ROOT_DIR}/directives/antigravity/.agents/workflows/interactive-editing.md" "${TARGET_DIR}/.agents/workflows/interactive-editing.md"
-        cp "${CTAGS_OPT}" "${TARGET_DIR}/ctags.d/idris2.ctags"
-        echo "Installed Idris 2 agent directives and ctags into ${TARGET_DIR}"
+
+        install_file() {
+            local src="$1"
+            local dst="$2"
+            if [[ -e "${dst}" && "${FORCE}" -eq 0 ]]; then
+                echo "Skipping existing ${dst} (use --force to overwrite)"
+                return 0
+            fi
+            cp "${src}" "${dst}"
+            echo "Installed ${dst}"
+        }
+
+        install_file "${ROOT_DIR}/directives/claude/CLAUDE.md" "${TARGET_DIR}/CLAUDE.md"
+        install_file "${ROOT_DIR}/directives/codex/AGENTS.md" "${TARGET_DIR}/AGENTS.md"
+        install_file "${ROOT_DIR}/directives/cursor/.cursorrules" "${TARGET_DIR}/.cursorrules"
+        install_file "${ROOT_DIR}/directives/antigravity/.agents/rules/idris2.md" "${TARGET_DIR}/.agents/rules/idris2.md"
+        install_file "${ROOT_DIR}/directives/antigravity/.agents/workflows/totality.md" "${TARGET_DIR}/.agents/workflows/totality.md"
+        install_file "${ROOT_DIR}/directives/antigravity/.agents/workflows/interactive-editing.md" "${TARGET_DIR}/.agents/workflows/interactive-editing.md"
+        install_file "${CTAGS_OPT}" "${TARGET_DIR}/ctags.d/idris2.ctags"
+        echo "Done installing Idris 2 agent directives and ctags into ${TARGET_DIR}"
         ;;
     install-ctags)
         mkdir -p "${HOME}/.ctags.d"
@@ -77,7 +95,7 @@ case "${COMMAND}" in
         ;;
     test)
         echo "==> Running ast-grep rule tests for Idris 2..."
-        ast-grep test -c "${SG_CONFIG}"
+        ast-grep test -c "${SG_CONFIG}" --custom-languages allow
         echo "==> Running Universal Ctags tests for Idris 2..."
         "${ROOT_DIR}/test/test_ctags.sh"
         echo "All tests passed successfully!"

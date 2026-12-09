@@ -23,7 +23,7 @@ Every declaration must specify its export visibility:
 
 ### Invariant 3: Zero Unresolved Holes in Production
 - Holes (`?name`) are for intermediate development only.
-- Before completing a stage or pull request, query all holes using `ast-grep run -k hole` and confirm 0 holes remain.
+- Before completing a stage or pull request, query all holes using `idris2-agent-tools run -k hole src/` and confirm 0 holes remain.
 
 ### Invariant 4: Proof Construction via Pattern Inversion & Rewrite
 When proving equality lemmas:
@@ -42,8 +42,8 @@ Never use unsafe coercions (`believe_me`) unless explicitly requested and marked
 # 1. Check totality & type validity
 idris2 --check src/Target.idr
 
-# 2. Audit remaining holes
-ast-grep run -c sgconfig.yml -k hole src/
+# 2. Audit remaining holes (requires idris2-agent-tools on PATH)
+idris2-agent-tools run -k hole src/
 
 # 3. Build package & test suite
 idris2 --build tests.ipkg && ./build/exec/tests
